@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Dating Compatibility • FHEVM Encrypted Matching</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #9D4EDD;
+      --secondary: #FF6B9D;
+      --accent: #00F5D4;
+      --success: #06FFA5;
+      --error: #FF6B9D;
+      --text-primary: #FFFFFF;
+      --text-secondary: #E8D7F8;
+      --text-muted: #B8A8C8;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --shadow-soft: 0 8px 32px rgba(157, 78, 221, 0.2);
+      --shadow-glow: 0 0 40px rgba(157, 78, 221, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    @keyframes slide-up {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heart-float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #850e92 50%, #764ba2 75%, #feca57 100%);
+      background-size: 400% 400%;
+      animation: gradient-shift 15s ease infinite;
+      min-height: 100vh;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating hearts background */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0;
+      animation: heart-float 15s infinite;
+    }
+
+    .heart:nth-child(1) { left: 10%; animation-delay: 0s; font-size: 20px; }
+    .heart:nth-child(2) { left: 20%; animation-delay: 2s; font-size: 28px; }
+    .heart:nth-child(3) { left: 30%; animation-delay: 4s; font-size: 16px; }
+    .heart:nth-child(4) { left: 40%; animation-delay: 6s; font-size: 24px; }
+    .heart:nth-child(5) { left: 50%; animation-delay: 8s; font-size: 20px; }
+    .heart:nth-child(6) { left: 60%; animation-delay: 10s; font-size: 32px; }
+    .heart:nth-child(7) { left: 70%; animation-delay: 12s; font-size: 18px; }
+    .heart:nth-child(8) { left: 80%; animation-delay: 14s; font-size: 26px; }
+    .heart:nth-child(9) { left: 90%; animation-delay: 1s; font-size: 22px; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: slide-up 0.6s ease;
+    }
+
+    .logo {
+      font-size: 64px;
+      margin-bottom: 15px;
+      animation: pulse 3s infinite;
+    }
+
+    h1 {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFFFFF, #FFB6D9, #FFFFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(255, 182, 217, 0.5);
+      letter-spacing: 1px;
+    }
+
+    .tagline {
+      font-size: 18px;
+      color: var(--text-secondary);
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+      animation: slide-up 0.8s ease;
+    }
+
+    .status-chip {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .status-chip.connected {
+      background: linear-gradient(135deg, rgba(6, 255, 165, 0.2), rgba(0, 245, 212, 0.2));
+      border-color: var(--success);
+      box-shadow: 0 0 30px rgba(6, 255, 165, 0.3);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      animation: slide-up 1s ease;
+    }
+
+    .tab {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 2px solid transparent;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tab:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(157, 78, 221, 0.3);
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-color: rgba(255, 255, 255, 0.3);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Content Sections */
+    .content-section {
+      display: none;
+      animation: slide-up 0.5s ease;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 35px;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 50px rgba(157, 78, 221, 0.4);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-icon {
+      font-size: 28px;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      color: var(--text-primary);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Attribute inputs grid */
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 16px 36px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 8px 25px rgba(157, 78, 221, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(157, 78, 221, 0.6);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), var(--accent));
+      color: #0a0a0a;
+      box-shadow: 0 8px 25px rgba(6, 255, 165, 0.4);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(6, 255, 165, 0.6);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(157, 78, 221, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    /* Handle Display */
+    .handle-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(157, 78, 221, 0.4);
+      border-radius: 20px;
+      padding: 18px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+      min-height: 60px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    /* Info Panel */
+    .info-panel {
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.15), rgba(157, 78, 221, 0.15));
+      border-left: 4px solid var(--secondary);
+      padding: 18px 22px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .info-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Result Display */
+    .result-display {
+      background: rgba(0, 0, 0, 0.3);
+      border: 3px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 50px;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-display::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.1) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .result-display.match::before {
+      background: radial-gradient(circle, rgba(6, 255, 165, 0.2) 0%, transparent 70%);
+      opacity: 1;
+    }
+
+    .result-display.no-match::before {
+      background: radial-gradient(circle, rgba(255, 107, 157, 0.2) 0%, transparent 70%);
+      opacity: 1;
+    }
+
+    .result-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .result-value {
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-display.match {
+      border-color: var(--success);
+    }
+
+    .result-display.match .result-value {
+      color: var(--success);
+      text-shadow: 0 0 30px rgba(6, 255, 165, 0.6);
+      animation: pulse 2s infinite;
+    }
+
+    .result-display.no-match {
+      border-color: var(--error);
+    }
+
+    .result-display.no-match .result-value {
+      color: var(--error);
+      text-shadow: 0 0 30px rgba(255, 107, 157, 0.6);
+    }
+
+    /* Terminal Log */
+    .terminal {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 25px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      margin-top: 30px;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .terminal-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .terminal-clear {
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .terminal-clear:hover {
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .log-entry {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 15px;
+      animation: slide-up 0.3s ease;
+    }
+
+    .log-time {
+      color: var(--accent);
+      min-width: 80px;
+      flex-shrink: 0;
+    }
+
+    .log-message {
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .log-message.info {
+      color: var(--accent);
+    }
+
+    .log-message.success {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .log-message.error {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .log-message.warning {
+      color: #FECA57;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 300;
+      margin-top: 50px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 36px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .attr-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-tabs {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .tab {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Hearts Background -->
+  <div class="floating-hearts">
+    <div class="heart">💕</div>
+    <div class="heart">💖</div>
+    <div class="heart">💗</div>
+    <div class="heart">💓</div>
+    <div class="heart">💕</div>
+    <div class="heart">💖</div>
+    <div class="heart">💗</div>
+    <div class="heart">💓</div>
+    <div class="heart">💕</div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">💕</div>
+      <h1>Private Dating Compatibility</h1>
+      <p class="tagline">Encrypted Matching • FHE-Powered Privacy</p>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-chip">
+        <span class="status-dot"></span>
+        <span>Sepolia Testnet</span>
+      </div>
+      <div class="status-chip" id="walletChip">
+        <span class="status-dot"></span>
+        <span id="walletStatus">Not Connected</span>
+      </div>
+      <button class="btn btn-primary" id="connectBtn">Connect Wallet</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <div class="tab active" id="tabAdmin">💎 Admin Setup</div>
+      <div class="tab" id="tabRegister">📝 Register Profile</div>
+      <div class="tab" id="tabCheck">💞 Check Compatibility</div>
+      <div class="tab" id="tabView">🔍 View Match</div>
+    </div>
+
+    <!-- Admin Section -->
+    <section class="content-section active" id="sectionAdmin">
+      <div class="info-panel">
+        <span class="info-icon">⚠️</span>
+        <div>
+          <strong>Owner Only:</strong> Set the minimum number of matching attributes required for compatibility (1-6). This threshold will be encrypted on-chain.
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">⚙️</span>
+            Set Match Threshold
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Minimum Matching Attributes (1-6)</label>
+            <input type="number" id="adminMinMatches" class="form-input" placeholder="e.g. 3" min="1" max="6">
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="adminEncryptBtn">🔒 Encrypt Threshold</button>
+            <button class="btn btn-success" id="adminSendBtn">📤 Set Threshold</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">🔐</span>
+            Encrypted Data
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Threshold Handle</label>
+            <div class="handle-box" id="adminThresholdHandle">—</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Transaction Hash</label>
+            <div class="handle-box" id="adminTxHash">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register Profile Section -->
+    <section class="content-section" id="sectionRegister">
+      <div class="info-panel">
+        <span class="info-icon">📝</span>
+        <div>
+          <strong>Create Your Profile:</strong> Enter 6 personal attributes (e.g., age, interests, hobbies). All values will be encrypted before being stored on-chain.
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">👤</span>
+            Your Attributes
+          </h3>
+
+          <div class="attr-grid">
+            <div class="form-group">
+              <label class="form-label">Attribute 1 (e.g., Age)</label>
+              <input type="number" id="attr1" class="form-input" placeholder="25" min="0" max="255">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attribute 2 (e.g., Interest)</label>
+              <input type="number" id="attr2" class="form-input" placeholder="5" min="0" max="255">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attribute 3 (e.g., Hobby)</label>
+              <input type="number" id="attr3" class="form-input" placeholder="12" min="0" max="255">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attribute 4 (e.g., Music)</label>
+              <input type="number" id="attr4" class="form-input" placeholder="3" min="0" max="255">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attribute 5 (e.g., Sport)</label>
+              <input type="number" id="attr5" class="form-input" placeholder="8" min="0" max="255">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attribute 6 (e.g., Food)</label>
+              <input type="number" id="attr6" class="form-input" placeholder="15" min="0" max="255">
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="registerEncryptBtn">🔒 Encrypt Profile</button>
+            <button class="btn btn-success" id="registerSendBtn">📤 Register Profile</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">🔐</span>
+            Encrypted Attributes
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Attribute Handles (6 values)</label>
+            <div class="handle-box" id="registerHandles" style="min-height: 180px;">—</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Transaction Hash</label>
+            <div class="handle-box" id="registerTxHash">—</div>
+          </div>
+
+          <div class="info-panel" style="background: linear-gradient(135deg, rgba(0, 245, 212, 0.15), rgba(6, 255, 165, 0.15)); border-left-color: var(--accent);">
+            <span class="info-icon" style="color: var(--accent);">💡</span>
+            <div style="font-size: 12px;">
+              Your attributes are encrypted locally before submission. No one can see your actual values on-chain!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Check Compatibility Section -->
+    <section class="content-section" id="sectionCheck">
+      <div class="info-panel">
+        <span class="info-icon">💞</span>
+        <div>
+          <strong>Check Compatibility:</strong> Enter the address of another user to check if you match! The contract will compare your profiles privately.
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">🎯</span>
+            Compatibility Check
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Target User Address</label>
+            <input type="text" id="checkTargetAddress" class="form-input" placeholder="0x...">
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="checkCompatibilityBtn">💕 Check Compatibility</button>
+          </div>
+
+          <div class="form-group" style="margin-top: 25px;">
+            <label class="form-label">Transaction Hash</label>
+            <div class="handle-box" id="checkTxHash">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">ℹ️</span>
+            How It Works
+          </h3>
+
+          <div style="padding: 20px; font-size: 14px; line-height: 1.8; color: var(--text-secondary);">
+            <p style="margin-bottom: 15px;"><strong>Step 1:</strong> Both you and the target user must have registered profiles</p>
+            <p style="margin-bottom: 15px;"><strong>Step 2:</strong> The smart contract compares your 6 attributes with their 6 attributes (all encrypted)</p>
+            <p style="margin-bottom: 15px;"><strong>Step 3:</strong> It counts how many attributes match</p>
+            <p><strong>Step 4:</strong> If matches >= threshold, you're compatible! The result stays encrypted until you decrypt it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Match Section -->
+    <section class="content-section" id="sectionView">
+      <div class="info-panel">
+        <span class="info-icon">🔍</span>
+        <div>
+          <strong>View Match Result:</strong> Fetch and decrypt your compatibility result with another user. Only you can see if it's a match!
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">🎭</span>
+            Decrypt Match Result
+          </h3>
+
+          <div class="form-group">
+            <label class="form-label">Target User Address</label>
+            <input type="text" id="viewTargetAddress" class="form-input" placeholder="0x...">
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-secondary" id="viewFetchBtn">📊 Fetch Match Handle</button>
+            <button class="btn btn-primary" id="viewDecryptBtn">🔓 Decrypt (EIP-712)</button>
+          </div>
+
+          <div class="form-group" style="margin-top: 25px;">
+            <label class="form-label">Match Handle</label>
+            <div class="handle-box" id="viewMatchHandle">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">
+            <span class="card-icon">💖</span>
+            Match Result
+          </h3>
+
+          <div class="result-display" id="resultDisplay">
+            <div class="result-label">Compatibility Status</div>
+            <div class="result-value" id="resultValue">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 30px;">
+        <h3 class="card-title">
+          <span class="card-icon">🔑</span>
+          Owner Functions
+        </h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+          <div class="form-group">
+            <label class="form-label">Grant Access To Address</label>
+            <input type="text" id="viewGrantAddress" class="form-input" placeholder="0x...">
+          </div>
+          <div class="btn-group" style="align-items: flex-end;">
+            <button class="btn btn-secondary" id="viewGrantBtn">🔑 Grant Access</button>
+            <button class="btn btn-secondary" id="viewPublishBtn">🌐 Make Public</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal Log -->
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="terminal-title">💬 Activity Log</span>
+        <span class="terminal-clear" id="clearLog">Clear</span>
+      </div>
+      <div id="terminalContent">
+        <div class="log-entry">
+          <span class="log-time">[INIT]</span>
+          <span class="log-message info">System initialized. Connect your wallet to begin matching!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      Built with 💕 using Zama FHEVM • Contract: 0xA6256DfAbC7F873A23D234418F13DfecEd8709EB
+    </footer>
+  </div>
+
+  <script type="module">
+    import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+    import { initSDK, createInstance, SepoliaConfig, generateKeypair } from "https://cdn.zama.org/relayer-sdk-js/0.3.0-5/relayer-sdk-js.js";
+
+    // ===== CONFIG =====
+    const CONFIG = {
+      CONTRACT_ADDRESS: "0xA6256DfAbC7F873A23D234418F13DfecEd8709EB",
+      RELAYER_URL: "https://relayer.testnet.zama.cloud",
+      CHAIN_ID_HEX: "0xaa36a7",
+      NETWORK_NAME: "Sepolia",
+      ATTR_COUNT: 6
+    };
+
+    // ===== ABI =====
+    const ABI = [
+      {"inputs":[],"name":"ATTR_COUNT","outputs":[{"internalType":"uint8","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"thresholdSet","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"externalEuint8[6]","name":"externalAttrs","type":"bytes32[6]"},{"internalType":"bytes","name":"attestation","type":"bytes"}],"name":"registerProfile","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"externalEuint8","name":"externalMinMatches","type":"bytes32"},{"internalType":"bytes","name":"attestation","type":"bytes"}],"name":"setEncryptedMinMatches","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"address","name":"target","type":"address"}],"name":"checkCompatibility","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"address","name":"target","type":"address"}],"name":"getMatchHandle","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"address","name":"requester","type":"address"},{"internalType":"address","name":"target","type":"address"}],"name":"publishMatch","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"address","name":"requester","type":"address"},{"internalType":"address","name":"target","type":"address"},{"internalType":"address","name":"to","type":"address"}],"name":"grantMatchAccess","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[{"internalType":"address","name":"user","type":"address"}],"name":"isRegistered","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"uint8","name":"plainMin","type":"uint8"}],"name":"setMinMatchesPlain","outputs":[],"stateMutability":"nonpayable","type":"function"}
+    ];
+
+    // ===== STATE =====
+    let provider, signer, address, contract, relayer;
+
+    // Data storage
+    let adminData = { thresholdHandle: null, proof: null };
+    let registerData = { handles: [], proof: null };
+    let lastTxHash = null;
+
+    // ===== UI ELEMENTS =====
+    const $ = id => document.getElementById(id);
+
+    // Navigation
+    const tabAdmin = $('tabAdmin');
+    const tabRegister = $('tabRegister');
+    const tabCheck = $('tabCheck');
+    const tabView = $('tabView');
+    const sectionAdmin = $('sectionAdmin');
+    const sectionRegister = $('sectionRegister');
+    const sectionCheck = $('sectionCheck');
+    const sectionView = $('sectionView');
+
+    // Status
+    const walletChip = $('walletChip');
+    const walletStatus = $('walletStatus');
+    const connectBtn = $('connectBtn');
+
+    // Terminal
+    const terminalContent = $('terminalContent');
+    const clearLog = $('clearLog');
+
+    // ===== LOGGING =====
+    function log(msg, type = 'info') {
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `
+        <span class="log-time">[${time}]</span>
+        <span class="log-message ${type}">${msg}</span>
+      `;
+      terminalContent.appendChild(entry);
+      terminalContent.parentElement.scrollTop = terminalContent.parentElement.scrollHeight;
+      console.log(`[${type.toUpperCase()}] ${msg}`);
+    }
+
+    clearLog.onclick = () => {
+      terminalContent.innerHTML = '';
+      log('Log cleared', 'info');
+    };
+
+    // ===== HELPERS =====
+    function short(addr) {
+      if (!addr || addr === '—') return '—';
+      return addr.slice(0, 6) + '…' + addr.slice(-4);
+    }
+
+    function toHex(u8) {
+      if (typeof u8 === 'string') return u8;
+      return '0x' + Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ===== NAVIGATION =====
+    function switchSection(section) {
+      [tabAdmin, tabRegister, tabCheck, tabView].forEach(t => t.classList.remove('active'));
+      [sectionAdmin, sectionRegister, sectionCheck, sectionView].forEach(s => s.classList.remove('active'));
+
+      if (section === 'admin') {
+        tabAdmin.classList.add('active');
+        sectionAdmin.classList.add('active');
+      } else if (section === 'register') {
+        tabRegister.classList.add('active');
+        sectionRegister.classList.add('active');
+      } else if (section === 'check') {
+        tabCheck.classList.add('active');
+        sectionCheck.classList.add('active');
+      } else if (section === 'view') {
+        tabView.classList.add('active');
+        sectionView.classList.add('active');
+      }
+    }
+
+    tabAdmin.onclick = () => switchSection('admin');
+    tabRegister.onclick = () => switchSection('register');
+    tabCheck.onclick = () => switchSection('check');
+    tabView.onclick = () => switchSection('view');
+
+    // ===== WALLET CONNECTION =====
+    connectBtn.onclick = async () => {
+      try {
+        // Disconnect if already connected
+        if (provider && address) {
+          log('Disconnecting wallet...', 'info');
+          provider = null;
+          signer = null;
+          address = null;
+          contract = null;
+          relayer = null;
+          walletChip.classList.remove('connected');
+          walletStatus.textContent = 'Not Connected';
+          connectBtn.textContent = 'Connect Wallet';
+          log('✅ Wallet disconnected', 'success');
+          return;
+        }
+
+        // Connect wallet
+        if (!window.ethereum) throw new Error('MetaMask not found');
+
+        log('Connecting to MetaMask...', 'info');
+        provider = new BrowserProvider(window.ethereum);
+        await provider.send('eth_requestAccounts', []);
+
+        const net = await provider.getNetwork();
+        if (net.chainId !== 11155111n) {
+          log('⚠️ Wrong network, switching to Sepolia...', 'warning');
+          try {
+            await provider.send('wallet_switchEthereumChain', [{ chainId: CONFIG.CHAIN_ID_HEX }]);
+          } catch (e) {
+            log('❌ Please switch to Sepolia network manually', 'error');
+            return;
+          }
+        }
+
+        signer = await provider.getSigner();
+        address = await signer.getAddress();
+        contract = new Contract(getAddress(CONFIG.CONTRACT_ADDRESS), ABI, signer);
+
+        walletChip.classList.add('connected');
+        walletStatus.textContent = short(address);
+        connectBtn.textContent = 'Disconnect';
+        log(`✅ Connected: ${address}`, 'success');
+
+        await initRelayer();
+      } catch (e) {
+        log(`❌ Connection error: ${e.message}`, 'error');
+      }
+    };
+
+    async function initRelayer() {
+      try {
+        if (relayer) return relayer;
+        log('Initializing Zama Relayer SDK...', 'info');
+        await initSDK();
+        relayer = await createInstance({
+          ...SepoliaConfig,
+          relayerUrl: CONFIG.RELAYER_URL,
+          network: window.ethereum,
+          debug: true
+        });
+        log('✅ Relayer SDK initialized', 'success');
+        return relayer;
+      } catch (e) {
+        log(`❌ Relayer init error: ${e.message}`, 'error');
+        throw e;
+      }
+    }
+
+    // ===== ADMIN: SET THRESHOLD =====
+    $('adminEncryptBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const minMatches = BigInt($('adminMinMatches').value || '0');
+        if (minMatches < 1n || minMatches > 6n) {
+          throw new Error('Threshold must be between 1 and 6');
+        }
+
+        log(`🔒 Encrypting threshold: ${minMatches}`, 'info');
+
+        const r = await initRelayer();
+        const enc = r.createEncryptedInput(getAddress(CONFIG.CONTRACT_ADDRESS), getAddress(address));
+
+        enc.add8(minMatches);
+
+        const res = await enc.encrypt();
+
+        adminData.thresholdHandle = typeof res.handles[0] === 'string' ? res.handles[0] : toHex(res.handles[0]);
+        adminData.proof = typeof res.inputProof === 'string' ?
+          (res.inputProof.startsWith('0x') ? res.inputProof : '0x' + res.inputProof) :
+          toHex(res.inputProof);
+
+        $('adminThresholdHandle').textContent = adminData.thresholdHandle;
+
+        log(`✅ Threshold encrypted: ${short(adminData.thresholdHandle)}`, 'success');
+      } catch (e) {
+        log(`❌ Encryption error: ${e.message}`, 'error');
+      }
+    };
+
+    $('adminSendBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        if (!adminData.thresholdHandle || !adminData.proof) {
+          throw new Error('Encrypt threshold first');
+        }
+
+        log('📤 Sending setEncryptedMinMatches transaction...', 'info');
+
+        try {
+          const gasEstimate = await contract.setEncryptedMinMatches.estimateGas(
+            adminData.thresholdHandle,
+            adminData.proof
+          );
+          const gasLimit = gasEstimate * 120n / 100n;
+          log(`⛽ Gas estimate: ${gasEstimate}, using limit: ${gasLimit}`, 'info');
+
+          const tx = await contract.setEncryptedMinMatches(
+            adminData.thresholdHandle,
+            adminData.proof,
+            { gasLimit }
+          );
+
+          lastTxHash = tx.hash;
+          $('adminTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+          log(`🔗 Etherscan: https://sepolia.etherscan.io/tx/${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Match threshold set successfully!', 'success');
+        } catch (gasError) {
+          log('⚠️ Gas estimation failed, using fixed gas limit...', 'warning');
+          const tx = await contract.setEncryptedMinMatches(
+            adminData.thresholdHandle,
+            adminData.proof,
+            { gasLimit: 5000000 }
+          );
+
+          lastTxHash = tx.hash;
+          $('adminTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Match threshold set successfully!', 'success');
+        }
+      } catch (e) {
+        log(`❌ Transaction error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    // ===== REGISTER PROFILE =====
+    $('registerEncryptBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const attrs = [];
+        for (let i = 1; i <= CONFIG.ATTR_COUNT; i++) {
+          const val = BigInt($(`attr${i}`).value || '0');
+          if (val > 255n) throw new Error(`Attribute ${i} must be <= 255`);
+          attrs.push(val);
+        }
+
+        log(`🔒 Encrypting ${CONFIG.ATTR_COUNT} attributes...`, 'info');
+
+        const r = await initRelayer();
+        const enc = r.createEncryptedInput(getAddress(CONFIG.CONTRACT_ADDRESS), getAddress(address));
+
+        attrs.forEach(attr => enc.add8(attr));
+
+        const res = await enc.encrypt();
+
+        registerData.handles = res.handles.map(h => typeof h === 'string' ? h : toHex(h));
+        registerData.proof = typeof res.inputProof === 'string' ?
+          (res.inputProof.startsWith('0x') ? res.inputProof : '0x' + res.inputProof) :
+          toHex(res.inputProof);
+
+        $('registerHandles').textContent = registerData.handles.map((h, i) => `[${i+1}] ${h}`).join('\n');
+
+        log(`✅ All ${CONFIG.ATTR_COUNT} attributes encrypted`, 'success');
+      } catch (e) {
+        log(`❌ Encryption error: ${e.message}`, 'error');
+      }
+    };
+
+    $('registerSendBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        if (registerData.handles.length !== CONFIG.ATTR_COUNT || !registerData.proof) {
+          throw new Error('Encrypt profile first');
+        }
+
+        log('📤 Sending registerProfile transaction...', 'info');
+
+        try {
+          const gasEstimate = await contract.registerProfile.estimateGas(
+            registerData.handles,
+            registerData.proof
+          );
+          const gasLimit = gasEstimate * 120n / 100n;
+          log(`⛽ Gas estimate: ${gasEstimate}, using limit: ${gasLimit}`, 'info');
+
+          const tx = await contract.registerProfile(
+            registerData.handles,
+            registerData.proof,
+            { gasLimit }
+          );
+
+          lastTxHash = tx.hash;
+          $('registerTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+          log(`🔗 Etherscan: https://sepolia.etherscan.io/tx/${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Profile registered successfully! 💕', 'success');
+        } catch (gasError) {
+          log('⚠️ Gas estimation failed, using fixed gas limit...', 'warning');
+          const tx = await contract.registerProfile(
+            registerData.handles,
+            registerData.proof,
+            { gasLimit: 5000000 }
+          );
+
+          lastTxHash = tx.hash;
+          $('registerTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Profile registered successfully! 💕', 'success');
+        }
+      } catch (e) {
+        log(`❌ Transaction error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    // ===== CHECK COMPATIBILITY =====
+    $('checkCompatibilityBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const targetAddr = $('checkTargetAddress').value.trim();
+        if (!targetAddr) throw new Error('Enter target address');
+
+        log(`💞 Checking compatibility with ${short(targetAddr)}...`, 'info');
+
+        try {
+          const gasEstimate = await contract.checkCompatibility.estimateGas(getAddress(targetAddr));
+          const gasLimit = gasEstimate * 120n / 100n;
+          log(`⛽ Gas estimate: ${gasEstimate}, using limit: ${gasLimit}`, 'info');
+
+          const tx = await contract.checkCompatibility(getAddress(targetAddr), { gasLimit });
+
+          lastTxHash = tx.hash;
+          $('checkTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+          log(`🔗 Etherscan: https://sepolia.etherscan.io/tx/${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Compatibility checked! Go to "View Match" to decrypt the result.', 'success');
+        } catch (gasError) {
+          log('⚠️ Gas estimation failed, using fixed gas limit...', 'warning');
+          const tx = await contract.checkCompatibility(getAddress(targetAddr), { gasLimit: 5000000 });
+
+          lastTxHash = tx.hash;
+          $('checkTxHash').textContent = tx.hash;
+          log(`⏳ TX submitted: ${tx.hash}`, 'info');
+
+          const receipt = await tx.wait();
+          log(`✅ TX confirmed in block ${receipt.blockNumber}`, 'success');
+          log('✅ Compatibility checked! Go to "View Match" to decrypt the result.', 'success');
+        }
+      } catch (e) {
+        log(`❌ Transaction error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    // ===== VIEW MATCH =====
+    $('viewFetchBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const targetAddr = $('viewTargetAddress').value.trim();
+        if (!targetAddr) throw new Error('Enter target address');
+
+        log(`📊 Fetching match handle for ${short(targetAddr)}...`, 'info');
+
+        const handle = await contract.getMatchHandle(getAddress(targetAddr));
+        $('viewMatchHandle').textContent = handle;
+
+        log(`✅ Match handle retrieved: ${handle}`, 'success');
+      } catch (e) {
+        log(`❌ Fetch error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    $('viewDecryptBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const handle = $('viewMatchHandle').textContent.trim();
+        if (!handle || handle === '—') {
+          throw new Error('Fetch handle first');
+        }
+
+        log('🔓 Starting EIP-712 User Decrypt...', 'info');
+
+        const r = await initRelayer();
+        const kp = generateKeypair();
+
+        const startTs = Math.floor(Date.now() / 1000).toString();
+        const days = '7';
+
+        const eip = r.createEIP712(kp.publicKey, [getAddress(CONFIG.CONTRACT_ADDRESS)], startTs, days);
+
+        log('✍️ Requesting EIP-712 signature...', 'info');
+        const sig = await signer.signTypedData(
+          eip.domain,
+          { UserDecryptRequestVerification: eip.types.UserDecryptRequestVerification },
+          eip.message
+        );
+
+        log('🔐 Decrypting match result...', 'info');
+        const out = await r.userDecrypt(
+          [{ handle: handle, contractAddress: getAddress(CONFIG.CONTRACT_ADDRESS) }],
+          kp.privateKey,
+          kp.publicKey,
+          sig.replace(/^0x/, ''),
+          [getAddress(CONFIG.CONTRACT_ADDRESS)],
+          address,
+          startTs,
+          days
+        );
+
+        const value = out[handle] ?? out[Object.keys(out).find(k => k.toLowerCase() === handle.toLowerCase())];
+
+        const resultDisplay = $('resultDisplay');
+        const resultValue = $('resultValue');
+
+        resultDisplay.classList.remove('match', 'no-match');
+
+        const isMatch = value === true || value === 'true' || value === 1 || value === '1';
+
+        if (isMatch) {
+          resultDisplay.classList.add('match');
+          resultValue.textContent = '💕 IT\'S A MATCH!';
+          log('✅ 💕 IT\'S A MATCH! You are compatible!', 'success');
+        } else {
+          resultDisplay.classList.add('no-match');
+          resultValue.textContent = '💔 NO MATCH';
+          log('❌ 💔 NO MATCH - Not enough attributes matched', 'error');
+        }
+
+        log(`Decrypted value: ${value}`, 'info');
+      } catch (e) {
+        log(`❌ Decrypt error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    // ===== OWNER FUNCTIONS =====
+    $('viewGrantBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const targetAddr = $('viewTargetAddress').value.trim();
+        const grantAddr = $('viewGrantAddress').value.trim();
+        if (!targetAddr || !grantAddr) throw new Error('Enter both addresses');
+
+        log(`🔑 Granting match access to ${short(grantAddr)}...`, 'info');
+
+        const tx = await contract.grantMatchAccess(address, getAddress(targetAddr), getAddress(grantAddr));
+        log(`⏳ TX submitted: ${tx.hash}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Access granted in block ${receipt.blockNumber}`, 'success');
+      } catch (e) {
+        log(`❌ Grant error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    $('viewPublishBtn').onclick = async () => {
+      try {
+        if (!contract) {
+          await connectBtn.click();
+          if (!contract) return;
+        }
+
+        const targetAddr = $('viewTargetAddress').value.trim();
+        if (!targetAddr) throw new Error('Enter target address');
+
+        log(`🌐 Making match result public...`, 'info');
+
+        const tx = await contract.publishMatch(address, getAddress(targetAddr));
+        log(`⏳ TX submitted: ${tx.hash}`, 'info');
+
+        const receipt = await tx.wait();
+        log(`✅ Match published in block ${receipt.blockNumber}`, 'success');
+      } catch (e) {
+        log(`❌ Publish error: ${e.reason || e.message}`, 'error');
+      }
+    };
+
+    // ===== INIT =====
+    log('🚀 Private Dating Compatibility initialized', 'success');
+    log(`📄 Contract: ${CONFIG.CONTRACT_ADDRESS}`, 'info');
+    log('🌐 Network: Sepolia Testnet', 'info');
+    log('💕 Ready to find your match!', 'success');
+  </script>
+</body>
+</html>
